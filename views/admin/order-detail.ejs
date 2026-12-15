@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<p><a href="/admin/orders">&larr; Back to orders</a></p>
+<h1>Order #<%= order.shortId %></h1>
+<p>Placed on <%= order.createdAt.toLocaleString('en-GB') %></p>
+
+<h2>Status: <%= order.status %></h2>
+<% if (order.status === 'Cancelled') { %>
+  <p class="muted">This order is cancelled. The stock has been put back, and the status can't be changed.</p>
+<% } else { %>
+  <form action="/admin/orders/<%= order._id %>/status" method="POST" class="inline-form">
+    <select name="status">
+      <% statuses.forEach(function(s) { %>
+        <option value="<%= s %>" <%= order.status === s ? 'selected' : '' %>><%= s %></option>
+      <% }) %>
+    </select>
+    <button type="submit">Update status</button>
+  </form>
+  <p class="muted">Choosing "Cancelled" puts the items back in stock and can't be undone.</p>
+<% } %>
+
+<h2>Items</h2>
+<ul>
+  <% order.items.forEach(function(i) { %>
+    <li><%= i.quantity %> × <%= i.name %> — ₦<%= (i.price * i.quantity).toLocaleString() %></li>
+  <% }) %>
+</ul>
+<p><strong>Total: ₦<%= order.total.toLocaleString() %></strong> <span class="muted">(shipping not included)</span></p>
+
+<h2>Customer and delivery</h2>
+<%
+  var digits = (order.customer.phone || '').replace(/\D/g, '');
+  if (digits.startsWith('0')) digits = '234' + digits.slice(1);
+%>
+<p>
+  <strong><%= order.customer.name %></strong><br>
+  Phone: <%= order.customer.phone %><br>
+  Address: <%= order.customer.address %>, <%= order.customer.city %>, <%= order.customer.state %><br>
+  <% if (order.user) { %>Account: <%= order.user.name %> (<%= order.user.email %>)<% } %>
+</p>
+<% if (order.note) { %><p>Note from customer: <%= order.note %></p><% } %>
+<p><a href="https://wa.me/<%= digits %>" target="_blank" class="btn">Message customer on WhatsApp</a></p>
+<%- include('../partials/footer') %>

@@ -1,0 +1,153 @@
+<%- include('partials/header') %>
+
+<!-- HERO SECTION -->
+<section class="hero-section">
+  <div class="hero-pattern-overlay"></div>
+  <div class="hero-content">
+    <div class="gwr-badge">
+      <span class="badge-icon">&#10022;</span> Guinness World Record Holder
+    </div>
+
+    <h1 class="hero-title">
+      Masterpieces Woven With <span class="italic-purple">Passion &amp; Record-Breaking</span> Skill.
+    </h1>
+
+    <p class="hero-subtitle">
+      Discover exclusive, handcrafted crochet wear and accessories by Chidinma Okafor. Every stitch tells a story of African heritage, art, and record-setting excellence.
+    </p>
+
+    <div class="hero-cta-group">
+      <a href="#collections" class="btn-primary-dark">Shop The Collection</a>
+      <a href="#our-story" class="btn-secondary-light">Read Our Story</a>
+    </div>
+  </div>
+</section>
+
+<!-- LATEST ARRIVALS SECTION -->
+<section class="arrivals-section" id="collections">
+  <div class="section-header-row">
+    <div>
+      <span class="eyebrow-gold">HANDCRAFTED IN NIGERIA</span>
+      <h2 class="section-title">Latest Arrivals</h2>
+      <p class="section-desc">Explore our finest selection of handcrafted crochet pieces.</p>
+    </div>
+
+    <div class="filter-pills">
+      <a href="/shop" class="pill active">All</a>
+      <% categories.forEach(function(c) { %>
+        <a href="/shop?category=<%= encodeURIComponent(c) %>" class="pill"><%= c %></a>
+      <% }) %>
+    </div>
+  </div>
+
+  <% if (products.length === 0) { %>
+    <div class="empty-box">
+      <p>New collection pieces are being added soon. Check back shortly!</p>
+    </div>
+  <% } else { %>
+    <div class="product-grid">
+      <% products.forEach(function(p) { %>
+        <div class="product-card">
+          <a href="/product/<%= p._id %>" class="product-img-wrap">
+            <% if (p.image) { %>
+              <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy" onload="this.classList.add('is-loaded')">
+            <% } else { %>
+              <div class="no-img">6CHI CROCHET</div>
+            <% } %>
+            <% if (p.madeToOrder) { %>
+              <span class="product-tag tag-gold">Made to Order</span>
+            <% } else if (p.stock === 0) { %>
+              <span class="product-tag tag-sold">Sold Out</span>
+            <% } %>
+            <span class="quick-view-bar">VIEW PIECE</span>
+          </a>
+
+          <div class="product-info">
+            <a href="/product/<%= p._id %>" class="product-name"><%= p.name %></a>
+            <span class="product-cat"><%= p.category %></span>
+            <div class="product-bottom-row">
+              <span class="product-price" data-price-ngn="<%= p.price %>">&#8358;<%= p.price.toLocaleString() %></span>
+              <% if (p.madeToOrder || p.stock > 0) { %>
+                <form action="/cart/add" method="POST" class="inline-form">
+                  <input type="hidden" name="productId" value="<%= p._id %>">
+                  <input type="hidden" name="quantity" value="1">
+                  <button type="submit" class="add-cart-text">ADD TO CART</button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+
+    <div class="center-cta">
+      <a href="/shop" class="btn-outline-purple">Explore Full Catalogue &rarr;</a>
+    </div>
+  <% } %>
+</section>
+
+<!-- YEYE WOOL PARTNER SECTION -->
+<section class="partner-section">
+  <div class="partner-inner">
+    <div class="partner-logo-row">
+      <div class="yw-circle">YW</div>
+      <div class="yw-text">
+        <strong>YEYE WOOL</strong>
+        <span>PREMIUM QUALITY PARTNER</span>
+      </div>
+    </div>
+
+    <h2 class="section-title">Crafted With Top-Quality Materials</h2>
+    <p class="partner-desc">
+      At 6CHI Crochet, we believe that exceptional art begins with exceptional ingredients. That is why all our yarn and wool are exclusively sourced from <strong>Yeye Wool</strong>, ensuring unmatched softness, superior durability, and vibrant colors in every single masterpiece.
+    </p>
+
+    <div class="ambassador-pill">
+      &#10003; Chidinma Okafor is the Official Brand Ambassador for Yeye Wool
+    </div>
+  </div>
+</section>
+
+<!-- MEET CHIDINMA OKAFOR (ROYAL PURPLE AFRICAN LUXURY SECTION) -->
+<section class="maker-section" id="our-story">
+  <div class="maker-grid">
+    <div class="maker-text">
+      <span class="eyebrow-light">&#9733; THE MAKER BEHIND THE ART</span>
+      <h2 class="maker-title">Meet Chidinma Okafor</h2>
+      <p>
+        As the proud owner of 6CHI CROCHET and a recognized <strong>Guinness World Record Holder</strong>, Chidinma has elevated the traditional art of crochet into a bold, modern African luxury fashion statement.
+      </p>
+      <p>
+        What started as a passionate hobby has transformed into an internationally acclaimed brand. Every loop, every stitch, and every pattern is designed meticulously to ensure you wear nothing but absolute perfection.
+      </p>
+
+      <div class="gwr-callout">
+        <div class="gwr-icons">
+          <span class="gwr-circle purple">&#10022;</span>
+          <span class="gwr-circle dark">GWR</span>
+        </div>
+        <span>Recognized globally for outstanding crochet achievements.</span>
+      </div>
+    </div>
+
+    <div class="maker-image-col">
+      <div class="arch-frame">
+        <img src="https://res.cloudinary.com/youriebv/image/upload/f_auto/q_auto/chidinma.png.png" alt="Chidinma Okafor — 6CHI Crochet Founder" id="founderPhoto" onload="this.classList.add('is-loaded')">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER SECTION -->
+<section class="newsletter-section">
+  <div class="newsletter-box">
+    <h2 class="section-title">Join the 6CHI Community</h2>
+    <p>Subscribe to receive updates on new exclusive collections, masterclasses, and behind-the-scenes content from Chidinma.</p>
+    <form class="newsletter-form" onsubmit="event.preventDefault(); this.innerHTML='<p class=\'success-msg\'>Thank you for joining the 6CHI Community! &#10022;</p>';">
+      <input type="email" placeholder="Enter your email address" required>
+      <button type="submit">Subscribe</button>
+    </form>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,41 @@
+<%- include('../partials/header') %>
+<h1><%= product && product._id ? 'Edit product' : 'Add new product' %></h1>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+
+<form action="<%= product && product._id ? '/admin/products/' + product._id : '/admin/products' %>" method="POST" enctype="multipart/form-data" class="auth-form">
+  <label>Name
+    <input type="text" name="name" value="<%= product ? product.name : '' %>" required>
+  </label>
+  <label>Description
+    <textarea name="description" rows="4"><%= product ? product.description : '' %></textarea>
+  </label>
+  <label>Price (₦)
+    <input type="number" name="price" min="0" value="<%= product ? product.price : '' %>" required>
+  </label>
+  <label>Category
+    <select name="category" required>
+      <% categories.forEach(function(c) { %>
+        <option value="<%= c %>" <%= product && product.category === c ? 'selected' : '' %>><%= c %></option>
+      <% }) %>
+    </select>
+  </label>
+    <% if (product && product.image) { %>
+    <img src="<%= product.image %>" alt="Current photo" class="preview">
+  <% } %>
+  <label>Upload photo (max 5 MB)
+    <input type="file" name="photo" accept="image/*">
+  </label>
+  <label>Or paste an image link
+    <input type="text" name="image" placeholder="https://..." value="<%= product ? product.image : '' %>">
+  </label>
+  <label>Stock quantity
+    <input type="number" name="stock" min="0" value="<%= product ? product.stock : 0 %>">
+  </label>
+  <label class="check">
+    <input type="checkbox" name="madeToOrder" <%= product && product.madeToOrder ? 'checked' : '' %>>
+    Made to order
+  </label>
+  <button type="submit">Save product</button>
+</form>
+<p><a href="/admin">&larr; Back to dashboard</a></p>
+<%- include('../partials/footer') %>

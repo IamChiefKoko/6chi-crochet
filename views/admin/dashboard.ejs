@@ -1,0 +1,47 @@
+<%- include('../partials/header') %>
+<h1>Admin Dashboard</h1>
+<div class="stats">
+  <div class="stat"><span><%= totalOrders %></span>Total orders</div>
+  <div class="stat"><span><%= pendingOrders %></span>Pending orders</div>
+  <div class="stat"><span>₦<%= totalSales.toLocaleString() %></span>Sales (paid orders)</div>
+  <div class="stat"><span><%= lowStock %></span>Low stock</div>
+  <div class="stat"><span><%= outOfStock %></span>Out of stock</div>
+</div>
+<p><a href="/admin/products/new" class="btn">+ Add new product</a> <a href="/admin/orders" class="btn">View orders</a> <a href="/admin/team" class="btn">Manage team</a></p>
+
+<% if (products.length === 0) { %>
+  <p>No products yet. Click "Add new product" to create your first one.</p>
+<% } else { %>
+  <div class="table-wrap">
+  <table class="admin-table">
+    <tr>
+      <th>Name</th><th>Category</th><th>Price</th><th>Stock</th><th></th>
+    </tr>
+    <% products.forEach(function(p) { %>
+      <tr>
+        <td><%= p.name %><% if (p.madeToOrder) { %> <small class="muted">(made to order)</small><% } %></td>
+        <td><%= p.category %></td>
+        <td>₦<%= p.price.toLocaleString() %></td>
+        <td>
+          <form action="/admin/products/<%= p._id %>/stock" method="POST" class="inline-form">
+            <input type="number" name="stock" value="<%= p.stock %>" min="0">
+            <button type="submit">Save</button>
+          </form>
+          <% if (p.madeToOrder) { %><small class="muted">made to order</small>
+          <% } else if (p.stock === 0) { %><span class="tag red">Out of stock</span>
+          <% } else if (p.stock <= LOW_STOCK) { %><span class="tag orange">Low</span>
+          <% } else { %><span class="tag green">OK</span><% } %>
+        </td>
+        <td>
+          <a href="/admin/products/<%= p._id %>/edit">Edit</a>
+          <form action="/admin/products/<%= p._id %>/delete" method="POST" class="inline-form"
+                onsubmit="return confirm('Delete this product?')">
+            <button type="submit" class="link-btn danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+  </table>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

@@ -1,0 +1,50 @@
+<%- include('partials/header') %>
+<h1>Shop</h1>
+
+<div class="filters">
+  <a href="/shop" class="<%= activeCategory === 'All' ? 'active' : '' %>">All</a>
+  <% categories.forEach(function(c) { %>
+    <a href="/shop?category=<%= encodeURIComponent(c) %>" class="<%= activeCategory === c ? 'active' : '' %>"><%= c %></a>
+  <% }) %>
+</div>
+
+<% if (products.length === 0) { %>
+  <p>No products yet. Check back soon!</p>
+<% } else { %>
+  <div class="grid">
+    <% products.forEach(function(p) { %>
+      <div class="product-card">
+        <a href="/product/<%= p._id %>" class="product-img-wrap">
+          <% if (p.image) { %>
+            <img src="<%= p.image %>" alt="<%= p.name %>" onload="this.classList.add('is-loaded')">
+          <% } else { %>
+            <div class="no-img">No image</div>
+          <% } %>
+          <% if (p.madeToOrder) { %>
+            <span class="product-tag tag-gold">Made to Order</span>
+          <% } else if (p.stock === 0) { %>
+            <span class="product-tag tag-sold">Sold Out</span>
+          <% } %>
+          <span class="quick-view-bar">VIEW PIECE</span>
+        </a>
+
+        <div class="product-info">
+          <a href="/product/<%= p._id %>" class="product-name"><%= p.name %></a>
+          <span class="product-cat"><%= p.category %></span>
+          <div class="product-bottom-row">
+            <span class="product-price" data-price-ngn="<%= p.price %>">&#8358;<%= p.price.toLocaleString() %></span>
+            <% if (p.madeToOrder || p.stock > 0) { %>
+              <form action="/cart/add" method="POST" class="inline-form">
+                <input type="hidden" name="productId" value="<%= p._id %>">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="add-cart-text">ADD TO CART</button>
+              </form>
+            <% } %>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('partials/footer') %>

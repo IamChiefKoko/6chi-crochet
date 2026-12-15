@@ -1,0 +1,28 @@
+<%- include('partials/header') %>
+<a href="/shop">&larr; Back to shop</a>
+<div class="product-page">
+  <% if (product.image) { %>
+    <img src="<%= product.image %>" alt="<%= product.name %>">
+  <% } else { %>
+    <div class="no-img">No image</div>
+  <% } %>
+  <h1><%= product.name %></h1>
+  <p class="price">₦<%= product.price.toLocaleString() %></p>
+  <p class="muted"><%= product.category %></p>
+  <p><%= product.description %></p>
+  <% if (product.madeToOrder) { %>
+    <p><strong>Made to order</strong></p>
+  <% } else if (product.stock > 0) { %>
+    <p><strong>In stock</strong> (<%= product.stock %> available)</p>
+  <% } else { %>
+    <p><strong>Out of stock</strong></p>
+  <% } %>
+  <% if (product.madeToOrder || product.stock > 0) { %>
+    <form action="/cart/add" method="POST" class="cart-form">
+      <input type="hidden" name="productId" value="<%= product._id %>">
+      <input type="number" name="quantity" value="1" min="1" max="<%= product.madeToOrder ? 99 : product.stock %>">
+      <button type="submit" class="btn">Add to cart</button>
+    </form>
+  <% } %>
+</div>
+<%- include('partials/footer') %>

@@ -1,0 +1,24 @@
+<%- include('partials/header') %>
+<h1>Order placed!</h1>
+<p>Your order number is <strong>#<%= order.shortId %></strong>. Status: <strong><%= order.status %></strong></p>
+
+<h2>Items</h2>
+<ul>
+  <% order.items.forEach(function(i) { %>
+    <li><%= i.quantity %> × <%= i.name %> — ₦<%= (i.price * i.quantity).toLocaleString() %></li>
+  <% }) %>
+</ul>
+<p><strong>Total: ₦<%= order.total.toLocaleString() %></strong> <span class="muted">(shipping to be confirmed)</span></p>
+
+<h2>Delivery to</h2>
+<p>
+  <%= order.customer.name %><br>
+  <%= order.customer.phone %><br>
+  <%= order.customer.address %>, <%= order.customer.city %>, <%= order.customer.state %>
+</p>
+<% if (order.note) { %><p class="muted">Note: <%= order.note %></p><% } %>
+
+<p>Tap below to send your order to us on WhatsApp so we can confirm the shipping fee and payment.</p>
+<p><a href="<%= waLink %>" target="_blank" class="btn">Send order on WhatsApp</a></p>
+<p><a href="/orders">View all my orders</a> · <a href="/shop">Continue shopping</a></p>
+<%- include('partials/footer') %>

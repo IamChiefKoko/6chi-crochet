@@ -1,0 +1,23 @@
+<%- include('partials/header') %>
+<h1>My Orders</h1>
+
+<% if (orders.length === 0) { %>
+  <p>You haven't placed any orders yet.</p>
+  <p><a href="/shop" class="btn">Go to shop</a></p>
+<% } else { %>
+  <div class="table-wrap">
+  <table class="admin-table">
+    <tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th><th></th></tr>
+    <% orders.forEach(function(o) { %>
+      <tr>
+        <td>#<%= o.shortId %></td>
+        <td><%= o.createdAt.toLocaleDateString('en-GB') %></td>
+        <td>₦<%= o.total.toLocaleString() %></td>
+        <td><%= o.status %></td>
+        <td><a href="/order/<%= o._id %>">View</a></td>
+      </tr>
+    <% }) %>
+  </table>
+  </div>
+<% } %>
+<%- include('partials/footer') %>

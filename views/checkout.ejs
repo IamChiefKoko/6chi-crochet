@@ -1,0 +1,37 @@
+<%- include('partials/header') %>
+<h1>Checkout</h1>
+
+<h2>Your order</h2>
+<ul>
+  <% lines.forEach(function(l) { %>
+    <li><%= l.quantity %> × <%= l.product.name %> — ₦<%= l.lineTotal.toLocaleString() %></li>
+  <% }) %>
+</ul>
+<p><strong>Subtotal: ₦<%= total.toLocaleString() %></strong></p>
+<p class="muted">Shipping fee is confirmed with you on WhatsApp after you place the order.</p>
+
+<h2>Delivery details</h2>
+<% if (error) { %><p class="error"><%= error %></p><% } %>
+<form action="/checkout" method="POST" class="auth-form">
+  <label>Full name
+    <input type="text" name="name" value="<%= form.name || '' %>" required>
+  </label>
+  <label>Phone number
+    <input type="text" name="phone" value="<%= form.phone || '' %>" required>
+  </label>
+  <label>Delivery address
+    <textarea name="address" rows="3" required><%= form.address || '' %></textarea>
+  </label>
+  <label>City
+    <input type="text" name="city" value="<%= form.city || '' %>" required>
+  </label>
+  <label>State
+    <input type="text" name="state" value="<%= form.state || '' %>" required>
+  </label>
+  <label>Note (optional)
+    <textarea name="note" rows="2"><%= form.note || '' %></textarea>
+  </label>
+  <button type="submit">Place order</button>
+</form>
+<p><a href="/cart">&larr; Back to cart</a></p>
+<%- include('partials/footer') %>

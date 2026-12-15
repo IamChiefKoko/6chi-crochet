@@ -1,0 +1,31 @@
+<%- include('../partials/header') %>
+<h1>Orders</h1>
+<p><a href="/admin">&larr; Back to dashboard</a></p>
+
+<div class="filters">
+  <a href="/admin/orders" class="<%= activeStatus === 'All' ? 'active' : '' %>">All</a>
+  <% statuses.forEach(function(s) { %>
+    <a href="/admin/orders?status=<%= s %>" class="<%= activeStatus === s ? 'active' : '' %>"><%= s %></a>
+  <% }) %>
+</div>
+
+<% if (orders.length === 0) { %>
+  <p>No orders found.</p>
+<% } else { %>
+  <div class="table-wrap">
+  <table class="admin-table">
+    <tr><th>Order</th><th>Date</th><th>Customer</th><th>Total</th><th>Status</th><th></th></tr>
+    <% orders.forEach(function(o) { %>
+      <tr>
+        <td>#<%= o.shortId %></td>
+        <td><%= o.createdAt.toLocaleDateString('en-GB') %></td>
+        <td><%= o.customer.name %></td>
+        <td>₦<%= o.total.toLocaleString() %></td>
+        <td><%= o.status %></td>
+        <td><a href="/admin/orders/<%= o._id %>">View</a></td>
+      </tr>
+    <% }) %>
+  </table>
+  </div>
+<% } %>
+<%- include('../partials/footer') %>

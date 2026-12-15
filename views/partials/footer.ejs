@@ -1,0 +1,118 @@
+</main>
+
+     <div class="african-weave-bar"></div>
+
+     <footer class="site-footer" id="contact">
+       <div class="footer-grid">
+         <div class="footer-brand">
+           <a href="/" class="brand">
+             <span class="brand-dark">6CHI</span> <span class="brand-purple">CROCHET</span>
+           </a>
+           <p>Luxury handcrafted crochet wear and accessories by Guinness World Record Holder Chidinma Okafor.</p>
+           <div class="social-links">
+             <a href="https://instagram.com/6chicrochet" target="_blank" aria-label="Instagram">IG</a>
+             <a href="https://tiktok.com/@6chicrochet" target="_blank" aria-label="TikTok">TT</a>
+             <a href="https://wa.me/2347040906751" target="_blank" aria-label="WhatsApp">WA</a>
+           </div>
+         </div>
+
+         <div class="footer-col">
+           <h4>SHOP</h4>
+           <ul>
+             <li><a href="/shop">All Products</a></li>
+             <li><a href="/shop?category=Clothing">Clothing</a></li>
+             <li><a href="/shop?category=Accessories">Accessories</a></li>
+             <li><a href="/shop?category=Foot%20Wears">Foot Wears</a></li>
+             <li><a href="/shop?category=Supplies">Supplies</a></li>
+           </ul>
+         </div>
+
+         <div class="footer-col">
+           <h4>SUPPORT</h4>
+           <ul>
+             <li><a href="https://wa.me/2347040906751" target="_blank">Contact Us</a></li>
+             <li><a href="/orders">Track My Order</a></li>
+             <li><a href="/#our-story">About Chidinma</a></li>
+           </ul>
+         </div>
+
+         <div class="footer-col">
+           <h4>ACCOUNT</h4>
+           <ul>
+             <% if (currentUser) { %>
+               <li><a href="/cart">My Shopping Bag</a></li>
+               <li><a href="/orders">Order History</a></li>
+             <% } else { %>
+               <li><a href="/login">Customer Login</a></li>
+               <li><a href="/signup">Create Account</a></li>
+             <% } %>
+           </ul>
+         </div>
+       </div>
+
+       <div class="footer-bottom">
+         <p>&copy; <%= new Date().getFullYear() %> 6CHI Crochet. All rights reserved.</p>
+         <p>Handcrafted with pride in Nigeria</p>
+       </div>
+     </footer>
+
+     <!-- Floating WhatsApp Button -->
+     <a href="https://wa.me/2347040906751" target="_blank" class="whatsapp-float" aria-label="Chat on WhatsApp">
+       <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+         <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+       </svg>
+     </a>
+
+    <!-- Currency Switcher & Mobile Menu Script -->
+    <script>
+      (function() {
+        const RATE = 1550; // 1 USD = 1550 NGN
+        let currency = localStorage.getItem('6chi_currency') || 'NGN';
+        const btn = document.getElementById('currencyToggle');
+
+        function updatePrices() {
+          if (btn) btn.textContent = currency === 'NGN' ? 'NGN (₦)' : 'USD ($)';
+          document.querySelectorAll('[data-price-ngn]').forEach(el => {
+            const ngn = Number(el.getAttribute('data-price-ngn'));
+            if (currency === 'USD') {
+              const usd = (ngn / RATE).toFixed(2);
+              el.textContent = '$' + Number(usd).toLocaleString();
+            } else {
+              el.textContent = '₦' + ngn.toLocaleString();
+            }
+          });
+        }
+
+        if (btn) {
+          btn.addEventListener('click', () => {
+            currency = currency === 'NGN' ? 'USD' : 'NGN';
+            localStorage.setItem('6chi_currency', currency);
+            updatePrices();
+          });
+        }
+        updatePrices();
+
+        function revealImages() {
+          document.querySelectorAll('.product-img-wrap img, .card img').forEach(img => {
+            if (img.complete) img.classList.add('is-loaded');
+          });
+        }
+        revealImages();
+        window.addEventListener('load', revealImages);
+        setTimeout(revealImages, 600);
+
+        // Mobile navigation drawer toggle
+        const menuBtn = document.getElementById('mobileMenuBtn');
+        const navDrawer = document.getElementById('navDrawer');
+        if (menuBtn && navDrawer) {
+          menuBtn.addEventListener('click', () => {
+            const isOpen = navDrawer.classList.toggle('open');
+            menuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            menuBtn.textContent = isOpen ? '✕' : '☰';
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>
+   

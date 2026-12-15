@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+   <h1>Team &amp; Staff Roles</h1>
+   <p><a href="/admin">&larr; Back to dashboard</a></p>
+   <p class="muted"><strong>Super Admin</strong> manages products, stock, orders, and team roles. <strong>Staff</strong> only manages orders.</p>
+
+   <% if (message) { %><p class="error"><%= message %></p><% } %>
+
+   <div class="table-wrap">
+     <table class="admin-table">
+       <tr>
+         <th>Name</th>
+         <th>Email</th>
+         <th>Current Role</th>
+         <th>Assign Role</th>
+       </tr>
+       <% users.forEach(function(u) { %>
+         <tr>
+           <td><%= u.name %></td>
+           <td><%= u.email %></td>
+           <td><span class="tag <%= u.role === 'superadmin' || u.role === 'admin' ? 'green' : (u.role === 'staff' ? 'orange' : '') %>" style="<%= u.role === 'customer' ? 'background:#64748B;' : '' %>"><%= u.role %></span></td>
+           <td>
+             <form action="/admin/team/<%= u._id %>/role" method="POST" class="inline-form">
+               <select name="role">
+                 <option value="customer" <%= u.role === 'customer' ? 'selected' : '' %>>Customer</option>
+                 <option value="staff" <%= u.role === 'staff' ? 'selected' : '' %>>Staff (Orders only)</option>
+                 <option value="superadmin" <%= (u.role === 'superadmin' || u.role === 'admin') ? 'selected' : '' %>>Super Admin</option>
+               </select>
+               <button type="submit">Save</button>
+             </form>
+           </td>
+         </tr>
+       <% }) %>
+     </table>
+   </div>
+   <%- include('../partials/footer') %>
