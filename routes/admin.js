@@ -4,6 +4,7 @@ const Order = require('../models/Order');
 const User = require('../models/User');
 const multer = require('multer');
 const { uploadImage } = require('../lib/cloudinary');
+const { sendOrderStatusEmail } = require('../lib/mailer');
 const { requireOrderManager, requireSuperAdmin } = require('../middleware/auth');
 
 const upload = multer({
@@ -130,7 +131,9 @@ router.get('/admin/orders/:id', async (req, res) => {
 });
 
 router.post('/admin/orders/:id/status', async (req, res) => {
-  const order = await Order.findById(req.params.id).catch(() => null);
+  const order = await Order.findById(req.params.id)
+    .populate('user', 'name email')
+    .catch(() => null);
   const newStatus = req.body.status;
   if (order && statuses.includes(newStatus) && order.status !== 'Cancelled' && order.status !== newStatus) {
     if (newStatus === 'Cancelled') {
@@ -140,6 +143,19 @@ router.post('/admin/orders/:id/status', async (req, res) => {
     }
     order.status = newStatus;
     await order.save();
+
+    const recipientEmail = (order.user && order.user.email) || order.email;
+    const recipientName = (order.customer && order.customer.name) || (order.user && order.user.name);
+    if (recipientEmail) {
+      await sendOrderStatusEmail({
+        to: recipientEmail,
+        name: recipientName,
+        orderId: order._id,
+        shortId: order.shortId || order._id.toString().slice(-6).toUpperCase(),
+        status: newStatus,
+        total: order.total,
+      });
+    }
   }
   res.redirect('/admin/orders/' + req.params.id);
 });

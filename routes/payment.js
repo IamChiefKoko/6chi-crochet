@@ -2,6 +2,7 @@ const express = require('express');
 const crypto = require('crypto');
 const Order = require('../models/Order');
 const { initializeTransaction, verifyTransaction } = require('../lib/paystack');
+const { sendOrderStatusEmail } = require('../lib/mailer');
 
 const router = express.Router();
 
@@ -58,10 +59,23 @@ router.get('/paystack/callback', async (req, res) => {
     const txn = await verifyTransaction(reference);
     if (txn.status === 'success') {
       const orderId = txn.metadata && txn.metadata.orderId;
-      if (orderId) {
-        await Order.findByIdAndUpdate(orderId, { status: 'Paid' });
-      } else {
-        await Order.findOneAndUpdate({ paymentReference: reference }, { status: 'Paid' });
+      const order = orderId
+        ? await Order.findByIdAndUpdate(orderId, { status: 'Paid' }, { new: true }).populate('user', 'name email')
+        : await Order.findOneAndUpdate({ paymentReference: reference }, { status: 'Paid' }, { new: true }).populate('user', 'name email');
+
+      if (order) {
+        const recipientEmail = (order.user && order.user.email) || order.email || txn.customer?.email;
+        const recipientName = (order.customer && order.customer.name) || (order.user && order.user.name);
+        if (recipientEmail) {
+          await sendOrderStatusEmail({
+            to: recipientEmail,
+            name: recipientName,
+            orderId: order._id,
+            shortId: order.shortId || order._id.toString().slice(-6).toUpperCase(),
+            status: 'Paid',
+            total: order.total,
+          });
+        }
       }
 
       // Clear session cart after confirmed payment
@@ -95,7 +109,24 @@ router.post('/paystack/webhook', express.raw({ type: 'application/json' }), asyn
     if (event.event === 'charge.success' && event.data) {
       const orderId = event.data.metadata && event.data.metadata.orderId;
       if (orderId) {
-        await Order.findByIdAndUpdate(orderId, { status: 'Paid' });
+        const existing = await Order.findById(orderId).populate('user', 'name email');
+        if (existing && existing.status !== 'Paid') {
+          existing.status = 'Paid';
+          await existing.save();
+
+          const recipientEmail = (existing.user && existing.user.email) || existing.email || event.data.customer?.email;
+          const recipientName = (existing.customer && existing.customer.name) || (existing.user && existing.user.name);
+          if (recipientEmail) {
+            await sendOrderStatusEmail({
+              to: recipientEmail,
+              name: recipientName,
+              orderId: existing._id,
+              shortId: existing.shortId || existing._id.toString().slice(-6).toUpperCase(),
+              status: 'Paid',
+              total: existing.total,
+            });
+          }
+        }
       }
     }
 
