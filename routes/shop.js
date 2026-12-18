@@ -49,9 +49,18 @@ router.get('/shop', async (req, res) => {
 router.get('/product/:id', async (req, res) => {
   const product = await Product.findById(req.params.id).catch(() => null);
   if (!product) return res.status(404).send('Product not found');
+
+  const relatedProducts = await Product.find({
+    category: product.category,
+    _id: { $ne: product._id },
+  })
+    .sort({ createdAt: -1 })
+    .limit(4);
+
   const baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
   res.render('product', {
     product,
+    relatedProducts,
     ogTitle: `${product.name} — ₦${product.price.toLocaleString()} | 6CHI Crochet`,
     ogDescription: product.description || 'Handcrafted crochet piece by 6CHI Crochet.',
     ogImage: product.image || 'https://res.cloudinary.com/youriebv/image/upload/f_auto/q_auto/chidinma.png.png',

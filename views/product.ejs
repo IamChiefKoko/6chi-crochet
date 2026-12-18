@@ -7,15 +7,20 @@
     <div class="no-img">No image</div>
   <% } %>
   <h1><%= product.name %></h1>
-  <p class="price">₦<%= product.price.toLocaleString() %></p>
+  <p class="price" data-price-ngn="<%= product.price %>">₦<%= product.price.toLocaleString() %></p>
   <p class="muted"><%= product.category %></p>
   <p><%= product.description %></p>
   <% if (product.madeToOrder) { %>
-    <p><strong>Made to order</strong></p>
+    <p><strong>Made to order</strong> <span class="tag green">Made to Order</span></p>
   <% } else if (product.stock > 0) { %>
-    <p><strong>In stock</strong> (<%= product.stock %> available)</p>
+    <p>
+      <strong>In stock</strong> (<%= product.stock %> available)
+      <% if (product.stock <= 3) { %>
+        <span class="tag orange">Only <%= product.stock %> left!</span>
+      <% } %>
+    </p>
   <% } else { %>
-    <p><strong>Out of stock</strong></p>
+    <p><strong>Out of stock</strong> <span class="tag red">Sold Out</span></p>
   <% } %>
   <% if (product.madeToOrder || product.stock > 0) { %>
     <form action="/cart/add" method="POST" class="cart-form">
@@ -25,4 +30,38 @@
     </form>
   <% } %>
 </div>
+
+<% if (typeof relatedProducts !== 'undefined' && relatedProducts.length > 0) { %>
+  <section class="arrivals-section" style="padding-top: 40px;">
+    <h2 class="section-title" style="margin-bottom: 20px;">You May Also Like</h2>
+    <div class="product-grid">
+      <% relatedProducts.forEach(function(p) { %>
+        <div class="product-card">
+          <a href="/product/<%= p._id %>" class="product-img-wrap">
+            <% if (p.image) { %>
+              <img src="<%= p.image %>" alt="<%= p.name %>" loading="lazy" onload="this.classList.add('is-loaded')">
+            <% } else { %>
+              <div class="no-img">6CHI CROCHET</div>
+            <% } %>
+            <% if (p.madeToOrder) { %>
+              <span class="product-tag tag-gold">Made to Order</span>
+            <% } else if (p.stock === 0) { %>
+              <span class="product-tag tag-sold">Sold Out</span>
+            <% } %>
+            <span class="quick-view-bar">VIEW PIECE</span>
+          </a>
+
+          <div class="product-info">
+            <a href="/product/<%= p._id %>" class="product-name"><%= p.name %></a>
+            <span class="product-cat"><%= p.category %></span>
+            <div class="product-bottom-row">
+              <span class="product-price" data-price-ngn="<%= p.price %>">&#8358;<%= p.price.toLocaleString() %></span>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </section>
+<% } %>
+
 <%- include('partials/footer') %>
