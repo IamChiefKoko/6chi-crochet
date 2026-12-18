@@ -50,6 +50,7 @@ app.get('/', async (req, res) => {
 });
 
 app.use('/', require('./routes/auth'));
+app.use('/', require('./routes/seo'));
 app.use('/', require('./routes/shop'));
 app.use('/', require('./routes/cart'));
 app.use('/', require('./routes/orders'));
