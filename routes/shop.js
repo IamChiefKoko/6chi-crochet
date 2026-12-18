@@ -58,13 +58,43 @@ router.get('/product/:id', async (req, res) => {
     .limit(4);
 
   const baseUrl = process.env.BASE_URL || `${req.protocol}://${req.get('host')}`;
+  const productUrl = `${baseUrl}/product/${product._id}`;
+  const productImage =
+    product.image || 'https://res.cloudinary.com/youriebv/image/upload/f_auto/q_auto/chidinma.png.png';
+  const inStock = product.madeToOrder || product.stock > 0;
+
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    description: product.description || 'Handcrafted crochet piece by 6CHI Crochet.',
+    image: [productImage],
+    category: product.category,
+    sku: product._id.toString(),
+    brand: {
+      '@type': 'Brand',
+      name: '6CHI Crochet',
+    },
+    offers: {
+      '@type': 'Offer',
+      url: productUrl,
+      priceCurrency: 'NGN',
+      price: Number(product.price),
+      availability: inStock
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/OutOfStock',
+      itemCondition: 'https://schema.org/NewCondition',
+    },
+  };
+
   res.render('product', {
     product,
     relatedProducts,
     ogTitle: `${product.name} — ₦${product.price.toLocaleString()} | 6CHI Crochet`,
     ogDescription: product.description || 'Handcrafted crochet piece by 6CHI Crochet.',
-    ogImage: product.image || 'https://res.cloudinary.com/youriebv/image/upload/f_auto/q_auto/chidinma.png.png',
-    ogUrl: `${baseUrl}/product/${product._id}`,
+    ogImage: productImage,
+    ogUrl: productUrl,
+    jsonLd,
   });
 });
 

@@ -19,6 +19,7 @@
   <meta property="og:description" content="<%= _ogDesc %>">
   <meta property="og:image" content="<%= _ogImage %>">
   <meta property="og:url" content="<%= _ogUrl %>">
+  <link rel="canonical" href="<%= _ogUrl %>">
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
@@ -30,6 +31,26 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+
+  <%
+    const _orgSchema = {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: '6CHI Crochet',
+      url: 'https://6chicrochet.com.ng',
+      logo: 'https://res.cloudinary.com/youriebv/image/upload/f_auto/q_auto/chidinma.png.png',
+      founder: { '@type': 'Person', name: 'Chidinma Okafor' },
+      address: { '@type': 'PostalAddress', addressCountry: 'NG' },
+    };
+    const _schemas = [_orgSchema];
+    if (typeof jsonLd !== 'undefined' && jsonLd) {
+      if (Array.isArray(jsonLd)) _schemas.push(...jsonLd);
+      else _schemas.push(jsonLd);
+    }
+  %>
+  <% _schemas.forEach(function(schema) { %>
+    <script type="application/ld+json"><%- JSON.stringify(schema).replace(/</g, '\\u003c') %></script>
+  <% }) %>
 </head>
 <body>
   <!-- African woven top accent bar -->
