@@ -3,6 +3,7 @@ const Cart = require('../models/Cart');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
 const { requireLogin } = require('../middleware/auth');
+const { calculateDeliveryFee } = require('../lib/shipping');
 const router = express.Router();
 
 router.use(['/checkout', '/orders', '/order'], requireLogin);
@@ -31,7 +32,7 @@ router.get('/checkout', async (req, res) => {
 router.post('/checkout', async (req, res) => {
   const reserved = [];
   try {
-    const { cart, lines, total } = await getCartLines(res.locals.currentUser._id);
+    const { cart, lines, total: subtotal } = await getCartLines(res.locals.currentUser._id);
     if (lines.length === 0) return res.redirect('/cart');
 
     const form = {
@@ -43,7 +44,12 @@ router.post('/checkout', async (req, res) => {
       note: (req.body.note || '').trim(),
     };
     if (!form.name || !form.phone || !form.address || !form.city || !form.state) {
-      return res.render('checkout', { lines, total, form, error: 'Please fill in all the delivery details.' });
+      return res.render('checkout', {
+        lines,
+        total: subtotal,
+        form,
+        error: 'Please fill in all the delivery details.',
+      });
     }
 
     // Take the stock (made-to-order items have no stock to take)
@@ -59,13 +65,17 @@ router.post('/checkout', async (req, res) => {
         }
         return res.render('checkout', {
           lines,
-          total,
+          total: subtotal,
           form,
           error: '"' + l.product.name + '" does not have enough stock any more. Please update your cart.',
         });
       }
       reserved.push(l);
     }
+
+    // Calculate Nigerian zone-based delivery fee automatically
+    const deliveryFee = calculateDeliveryFee(form.state, subtotal);
+    const grandTotal = subtotal + deliveryFee;
 
     const order = await Order.create({
       user: res.locals.currentUser._id,
@@ -75,8 +85,16 @@ router.post('/checkout', async (req, res) => {
         price: l.product.price,
         quantity: l.quantity,
       })),
-      total,
-      customer: { name: form.name, phone: form.phone, address: form.address, city: form.city, state: form.state },
+      subtotal,
+      deliveryFee,
+      total: grandTotal,
+      customer: {
+        name: form.name,
+        phone: form.phone,
+        address: form.address,
+        city: form.city,
+        state: form.state,
+      },
       note: form.note,
     });
 
@@ -97,22 +115,11 @@ router.post('/checkout', async (req, res) => {
 router.get('/order/:id', async (req, res) => {
   const order = await Order.findById(req.params.id).catch(() => null);
   const user = res.locals.currentUser;
-  if (!order || (order.user.toString() !== user._id.toString() && user.role !== 'admin')) {
+  if (!order || (order.user.toString() !== user._id.toString() && !['admin', 'staff', 'superadmin'].includes(user.role))) {
     return res.status(404).send('Order not found');
   }
 
-  const itemLines = order.items
-    .map((i) => i.quantity + ' x ' + i.name + ' (₦' + (i.price * i.quantity).toLocaleString() + ')')
-    .join('\n');
-  const text =
-    'Hello 6Chi Crochet, I just placed order #' + order.shortId + '.\n\n' +
-    itemLines + '\n\n' +
-    'Total: ₦' + order.total.toLocaleString() + ' (shipping to be confirmed)\n\n' +
-    'Delivery to: ' + order.customer.name + ', ' + order.customer.phone + ', ' +
-    order.customer.address + ', ' + order.customer.city + ', ' + order.customer.state;
-  const waLink = 'https://wa.me/' + (process.env.WHATSAPP_NUMBER || '') + '?text=' + encodeURIComponent(text);
-
-  res.render('order', { order, waLink });
+  res.render('order', { order });
 });
 
 // My orders

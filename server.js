@@ -39,20 +39,22 @@ app.use(async (req, res, next) => {
 });
 
 app.get('/', async (req, res) => {
-     try {
-       const products = await Product.find().sort({ createdAt: -1 }).limit(8);
-       const categories = ['Clothing', 'Accessories', 'Foot Wears', 'Supplies'];
-       res.render('home', { products, categories });
-     } catch (err) {
-       console.error(err);
-       res.render('home', { products: [], categories: ['Clothing', 'Accessories', 'Foot Wears', 'Supplies'] });
-     }
-   });
+  try {
+    const products = await Product.find().sort({ createdAt: -1 }).limit(8);
+    const categories = ['Clothing', 'Accessories', 'Foot Wears', 'Supplies'];
+    res.render('home', { products, categories });
+  } catch (err) {
+    console.error(err);
+    res.render('home', { products: [], categories: ['Clothing', 'Accessories', 'Foot Wears', 'Supplies'] });
+  }
+});
+
 app.use('/', require('./routes/auth'));
 app.use('/', require('./routes/shop'));
 app.use('/', require('./routes/cart'));
 app.use('/', require('./routes/orders'));
 app.use('/', require('./routes/admin'));
+app.use('/', require('./routes/payment'));
 
 mongoose
   .connect(process.env.MONGODB_URI)
