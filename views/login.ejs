@@ -5,8 +5,10 @@
 <form action="/login" method="POST" class="auth-form">
   <input type="email" name="email" placeholder="Email" required>
   <input type="password" name="password" placeholder="Password" required>
+  <div style="text-align: right; margin-top: -4px;">
+    <a href="/forgot-password" style="font-size: 0.9rem; font-weight: 600;">Forgot password?</a>
+  </div>
   <button type="submit">Login</button>
 </form>
-<p><a href="/forgot-password">Forgot password?</a></p>
 <p>New here? <a href="/signup">Create an account</a></p>
 <%- include('partials/footer') %>
