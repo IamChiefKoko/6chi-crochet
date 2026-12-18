@@ -2,7 +2,7 @@ const express = require('express');
 const crypto = require('crypto');
 const Order = require('../models/Order');
 const { initializeTransaction, verifyTransaction } = require('../lib/paystack');
-const { sendOrderStatusEmail } = require('../lib/mailer');
+const { sendOrderStatusEmail, sendAdminNewOrderEmail } = require('../lib/mailer');
 
 const router = express.Router();
 
@@ -64,6 +64,7 @@ router.get('/paystack/callback', async (req, res) => {
         : await Order.findOneAndUpdate({ paymentReference: reference }, { status: 'Paid' }, { new: true }).populate('user', 'name email');
 
       if (order) {
+        const shortId = order.shortId || order._id.toString().slice(-6).toUpperCase();
         const recipientEmail = (order.user && order.user.email) || order.email || txn.customer?.email;
         const recipientName = (order.customer && order.customer.name) || (order.user && order.user.name);
         if (recipientEmail) {
@@ -71,11 +72,18 @@ router.get('/paystack/callback', async (req, res) => {
             to: recipientEmail,
             name: recipientName,
             orderId: order._id,
-            shortId: order.shortId || order._id.toString().slice(-6).toUpperCase(),
+            shortId,
             status: 'Paid',
             total: order.total,
           });
         }
+        await sendAdminNewOrderEmail({
+          orderId: order._id,
+          shortId,
+          customerName: recipientName,
+          customerEmail: recipientEmail,
+          total: order.total,
+        });
       }
 
       // Clear session cart after confirmed payment
@@ -83,7 +91,7 @@ router.get('/paystack/callback', async (req, res) => {
         req.session.cart = [];
       }
 
-      return res.redirect(orderId ? `/orders/${orderId}?paid=1` : '/shop?paid=1');
+      return res.redirect(orderId ? `/order/${orderId}?paid=1` : '/shop?paid=1');
     }
 
     return res.redirect('/cart?payment=failed');
@@ -114,6 +122,7 @@ router.post('/paystack/webhook', express.raw({ type: 'application/json' }), asyn
           existing.status = 'Paid';
           await existing.save();
 
+          const shortId = existing.shortId || existing._id.toString().slice(-6).toUpperCase();
           const recipientEmail = (existing.user && existing.user.email) || existing.email || event.data.customer?.email;
           const recipientName = (existing.customer && existing.customer.name) || (existing.user && existing.user.name);
           if (recipientEmail) {
@@ -121,11 +130,18 @@ router.post('/paystack/webhook', express.raw({ type: 'application/json' }), asyn
               to: recipientEmail,
               name: recipientName,
               orderId: existing._id,
-              shortId: existing.shortId || existing._id.toString().slice(-6).toUpperCase(),
+              shortId,
               status: 'Paid',
               total: existing.total,
             });
           }
+          await sendAdminNewOrderEmail({
+            orderId: existing._id,
+            shortId,
+            customerName: recipientName,
+            customerEmail: recipientEmail,
+            total: existing.total,
+          });
         }
       }
     }
