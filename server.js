@@ -10,9 +10,15 @@ const Product = require('./models/Product');
 
 const app = express();
 
+app.set('trust proxy', 1);
 app.set('view engine', 'ejs');
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static('public'));
+
+// Quick health check route (does not hit MongoDB)
+app.get('/health', (req, res) => {
+  res.status(200).send('OK');
+});
 
 app.use(
   session({
