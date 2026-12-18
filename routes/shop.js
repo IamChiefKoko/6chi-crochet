@@ -6,24 +6,50 @@ const categories = ['Clothing', 'Accessories', 'Foot Wears', 'Supplies'];
 
 router.get('/shop', async (req, res) => {
   try {
-    const { category } = req.query;
-    const filter = categories.includes(category) ? { category } : {};
-    const products = await Product.find(filter).sort({ createdAt: -1 });
-    res.render('shop', { products, categories, activeCategory: category || 'All' });
+    const activeCategory = categories.includes(req.query.category) ? req.query.category : 'All';
+    const q = (req.query.q || '').trim();
+    const sort = req.query.sort || 'newest';
+
+    const filter = {};
+    if (activeCategory !== 'All') {
+      filter.category = activeCategory;
+    }
+    if (q) {
+      filter.$or = [
+        { name: { $regex: q, $options: 'i' } },
+        { description: { $regex: q, $options: 'i' } },
+      ];
+    }
+
+    let sortOption = { createdAt: -1 };
+    if (sort === 'price_asc') sortOption = { price: 1 };
+    if (sort === 'price_desc') sortOption = { price: -1 };
+
+    const products = await Product.find(filter).sort(sortOption);
+
+    res.render('shop', {
+      products,
+      categories,
+      activeCategory,
+      q,
+      sort,
+    });
   } catch (err) {
-    console.error(err);
-    res.status(500).send('Something went wrong.');
+    console.error('Shop route error:', err.message);
+    res.render('shop', {
+      products: [],
+      categories,
+      activeCategory: 'All',
+      q: '',
+      sort: 'newest',
+    });
   }
 });
 
 router.get('/product/:id', async (req, res) => {
-  try {
-    const product = await Product.findById(req.params.id);
-    if (!product) return res.status(404).send('Product not found');
-    res.render('product', { product });
-  } catch (err) {
-    res.status(404).send('Product not found');
-  }
+  const product = await Product.findById(req.params.id).catch(() => null);
+  if (!product) return res.status(404).send('Product not found');
+  res.render('product', { product });
 });
 
 module.exports = router;

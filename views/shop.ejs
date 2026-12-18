@@ -1,10 +1,36 @@
 <%- include('partials/header') %>
 <h1>Shop</h1>
 
+<form action="/shop" method="GET" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 16px 0 20px;">
+  <% if (activeCategory !== 'All') { %>
+    <input type="hidden" name="category" value="<%= activeCategory %>">
+  <% } %>
+  <input
+    type="search"
+    name="q"
+    value="<%= typeof q !== 'undefined' ? q : '' %>"
+    placeholder="Search crochet pieces..."
+    style="flex: 1; min-width: 200px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-family: var(--sans);"
+  >
+  <select
+    name="sort"
+    onchange="this.form.submit()"
+    style="padding: 10px 14px; border: 1px solid var(--border); border-radius: 8px; font-family: var(--sans); background: var(--white);"
+  >
+    <option value="newest" <%= (typeof sort === 'undefined' || sort === 'newest') ? 'selected' : '' %>>Newest</option>
+    <option value="price_asc" <%= sort === 'price_asc' ? 'selected' : '' %>>Price: Low to High</option>
+    <option value="price_desc" <%= sort === 'price_desc' ? 'selected' : '' %>>Price: High to Low</option>
+  </select>
+  <button type="submit" class="btn">Search</button>
+  <% if (typeof q !== 'undefined' && q) { %>
+    <a href="/shop<%= activeCategory !== 'All' ? '?category=' + encodeURIComponent(activeCategory) : '' %>" class="btn-secondary-light" style="padding: 10px 14px;">Clear</a>
+  <% } %>
+</form>
+
 <div class="filters">
-  <a href="/shop" class="<%= activeCategory === 'All' ? 'active' : '' %>">All</a>
+  <a href="/shop<%= (typeof q !== 'undefined' && q) ? '?q=' + encodeURIComponent(q) : '' %>" class="<%= activeCategory === 'All' ? 'active' : '' %>">All</a>
   <% categories.forEach(function(c) { %>
-    <a href="/shop?category=<%= encodeURIComponent(c) %>" class="<%= activeCategory === c ? 'active' : '' %>"><%= c %></a>
+    <a href="/shop?category=<%= encodeURIComponent(c) %><%= (typeof q !== 'undefined' && q) ? '&q=' + encodeURIComponent(q) : '' %>" class="<%= activeCategory === c ? 'active' : '' %>"><%= c %></a>
   <% }) %>
 </div>
 
