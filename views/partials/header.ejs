@@ -1,71 +1,93 @@
 <!DOCTYPE html>
-   <html lang="en">
-   <head>
-     <meta charset="UTF-8">
-     <meta name="viewport" content="width=device-width, initial-scale=1">
-     <title>6CHI CROCHET — Handcrafted Luxury Wear & Accessories</title>
-     <link rel="preconnect" href="https://fonts.googleapis.com">
-     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-     <link rel="stylesheet" href="/style.css">
-   </head>
-   <body>
-     <!-- African woven top accent bar -->
-     <div class="african-weave-bar"></div>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <%
+    const _ogTitle = typeof ogTitle !== 'undefined' && ogTitle ? ogTitle : '6CHI CROCHET — Handcrafted Luxury Wear & Accessories';
+    const _ogDesc = typeof ogDescription !== 'undefined' && ogDescription ? ogDescription : 'Discover exclusive, handcrafted crochet wear and accessories by Guinness World Record Holder Chidinma Okafor.';
+    const _ogImage = typeof ogImage !== 'undefined' && ogImage ? ogImage : 'https://res.cloudinary.com/youriebv/image/upload/f_auto/q_auto/chidinma.png.png';
+    const _ogUrl = typeof ogUrl !== 'undefined' && ogUrl ? ogUrl : 'https://6chicrochet.com.ng';
+  %>
+  <title><%= _ogTitle %></title>
+  <meta name="description" content="<%= _ogDesc %>">
 
-     <header class="site-header">
-       <div class="nav-container">
-         <a href="/" class="brand">
-           <span class="brand-dark">6CHI</span> <span class="brand-purple">CROCHET</span>
-         </a>
+  <!-- Open Graph / WhatsApp / Instagram / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="6CHI Crochet">
+  <meta property="og:title" content="<%= _ogTitle %>">
+  <meta property="og:description" content="<%= _ogDesc %>">
+  <meta property="og:image" content="<%= _ogImage %>">
+  <meta property="og:url" content="<%= _ogUrl %>">
 
-         <div class="nav-right-group">
-           <button type="button" id="currencyToggle" class="currency-pill" title="Switch Currency">
-             NGN (₦)
-           </button>
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="<%= _ogTitle %>">
+  <meta name="twitter:description" content="<%= _ogDesc %>">
+  <meta name="twitter:image" content="<%= _ogImage %>">
 
-           <a href="/cart" class="cart-icon-link" aria-label="Cart">
-             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-               <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
-               <line x1="3" y1="6" x2="21" y2="6"></line>
-               <path d="M16 10a4 4 0 0 1-8 0"></path>
-             </svg>
-             <span class="cart-badge"><%= cartCount %></span>
-           </a>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <!-- African woven top accent bar -->
+  <div class="african-weave-bar"></div>
 
-           <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">
-             ☰
-           </button>
-         </div>
+  <header class="site-header">
+    <div class="nav-container">
+      <a href="/" class="brand">
+        <span class="brand-dark">6CHI</span> <span class="brand-purple">CROCHET</span>
+      </a>
 
-         <nav class="nav-drawer" id="navDrawer">
-           <div class="nav-links">
-             <a href="/shop">SHOP</a>
-             <a href="/#our-story">OUR STORY</a>
-             <a href="/#collections">COLLECTIONS</a>
-             <a href="/#contact">CONTACT</a>
-            <% if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin')) { %>
-     <a href="/admin" class="nav-admin">ADMIN</a>
-     <a href="/admin/orders" class="nav-admin">ORDERS</a>
-     <a href="/admin/team" class="nav-admin">TEAM</a>
-   <% } else if (currentUser && currentUser.role === 'staff') { %>
-     <a href="/admin/orders" class="nav-admin">ORDERS</a>
-   <% } %>
-           </div>
+      <div class="nav-right-group">
+        <button type="button" id="currencyToggle" class="currency-pill" title="Switch Currency">
+          NGN (₦)
+        </button>
 
-           <div class="nav-auth-group">
-             <% if (currentUser) { %>
-               <a href="/orders" class="nav-user-link">My Orders</a>
-               <form action="/logout" method="POST" class="inline-form">
-                 <button type="submit" class="link-btn nav-logout">Logout</button>
-               </form>
-             <% } else { %>
-               <a href="/login" class="nav-auth-link">Login</a>
-               <a href="/signup" class="btn-pill-sm">Sign up</a>
-             <% } %>
-           </div>
-         </nav>
-       </div>
-     </header>
+        <a href="/cart" class="cart-icon-link" aria-label="Cart">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-badge"><%= cartCount %></span>
+        </a>
 
-     <main class="page-wrapper">
+        <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle Menu">
+          ☰
+        </button>
+      </div>
+
+      <nav class="nav-drawer" id="navDrawer">
+        <div class="nav-links">
+          <a href="/shop">SHOP</a>
+          <a href="/#our-story">OUR STORY</a>
+          <a href="/#collections">COLLECTIONS</a>
+          <a href="/#contact">CONTACT</a>
+          <% if (currentUser && (currentUser.role === 'admin' || currentUser.role === 'superadmin')) { %>
+            <a href="/admin" class="nav-admin">ADMIN</a>
+            <a href="/admin/orders" class="nav-admin">ORDERS</a>
+            <a href="/admin/team" class="nav-admin">TEAM</a>
+          <% } else if (currentUser && currentUser.role === 'staff') { %>
+            <a href="/admin/orders" class="nav-admin">ORDERS</a>
+          <% } %>
+        </div>
+
+        <div class="nav-auth-group">
+          <% if (currentUser) { %>
+            <a href="/orders" class="nav-user-link">My Orders</a>
+            <form action="/logout" method="POST" class="inline-form">
+              <button type="submit" class="link-btn nav-logout">Logout</button>
+            </form>
+          <% } else { %>
+            <a href="/login" class="nav-auth-link">Login</a>
+            <a href="/signup" class="btn-pill-sm">Sign up</a>
+          <% } %>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page-wrapper">
